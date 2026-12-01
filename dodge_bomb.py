@@ -30,19 +30,40 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
 
 
 def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を5秒間表示
+    引数：スクリーンSurface
+    戻り値：なし
+    """
     go_img = pg.Surface((WIDTH, HEIGHT))
     go_img.fill((0, 0, 0))
-    go_img.set_alpha(180)
+    go_img.set_alpha(180)  # 半透明にする
     font = pg.font.Font(None, 80)
     txt = font.render("Game Over", True, (255, 255, 255))
     screen.blit(go_img, (0, 0))
-    screen.blit(txt, [400, 300])
-    cry_kk = pg.image.load("fig/8.png")
-    screen.blit(cry_kk, (340, 290))
-    screen.blit(cry_kk, (720, 290))
+    screen.blit(txt, [400, 300])  # 「Game Over」を表示
+    cry_kk = pg.image.load("fig/8.png")  # 泣いているこうかとんの読み込み
+    screen.blit(cry_kk, (340, 290))  # 左側こうかとん
+    screen.blit(cry_kk, (720, 290))  # 右側こうかとん
     pg.display.update()
-    time.sleep(5)
+    time.sleep(5)  # ゲームオーバー画面を5秒間表示
 
+
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    10段階の大きさの爆弾Surfaceと加速倍率を生成する
+    引数：なし
+    戻り値：タプル（爆弾Surfaceのリスト、加速倍率のリスト）
+    """
+    bb_imgs = []  # 爆弾Surfaceを格納する空のリスト
+    for r in range(1, 11):  # 10段階繰り返す
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  # 赤い円の描画
+        bb_img.set_colorkey((0, 0, 0))  # 黒い部分の透過
+        bb_imgs.append(bb_img)  # 生成した爆弾Surfaceをリストに追加
+    bb_accs = [a for a in range(1, 11)]  # リストを生成
+    return bb_imgs, bb_accs
+    
 
 
 def main():
@@ -61,6 +82,7 @@ def main():
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
+    bb_imgs, bb_accs = init_bb_imgs()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -91,7 +113,14 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
 
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)
+        avx = vx*bb_accs[min(tmr//500, 9)]
+        avy = vy*bb_accs[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        center = bb_rct.center
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        bb_rct.center = center
+        bb_rct.move_ip(avx, avy)
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横方向にはみ出ていたら
             vx *= -1  # xの符号を反転させる
