@@ -63,7 +63,28 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_imgs.append(bb_img)  # 生成した爆弾Surfaceをリストに追加
     bb_accs = [a for a in range(1, 11)]  # リストを生成
     return bb_imgs, bb_accs
-    
+
+
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    移動方向に対応したこうかとんSurfaceの辞書を生成する
+    引数：なし
+    戻り値：移動量タプルをキーとするSurfaceの辞書
+    """
+    kk_img = pg.image.load("fig/3.png")  # 画像の読み込み
+    kk_flip = pg.transform.flip(kk_img, True, False)  # 左右反転
+    kk_dict = {
+        (0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),
+        (0, -5): pg.transform.rotozoom(kk_img, -90, 0.9),
+        (5, -5): pg.transform.rotozoom(kk_flip, 45, 0.9),
+        (5, 0): pg.transform.rotozoom(kk_flip, 0, 0.9),
+        (5, 5): pg.transform.rotozoom(kk_flip, -45, 0.9),
+        (0, 5): pg.transform.rotozoom(kk_img, 90, 0.9),
+        (-5, 5): pg.transform.rotozoom(kk_img, 45, 0.9),
+    }  # 辞書に格納
+    return kk_dict
 
 
 def main():
@@ -83,6 +104,7 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
     bb_imgs, bb_accs = init_bb_imgs()
+    kk_imgs = get_kk_imgs()  # get_kk_imgsの呼び出し
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -111,8 +133,9 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):  # 横か縦かどちらかがはみ出ていたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
-
-        screen.blit(kk_img, kk_rct)
+        kk_img = kk_imgs[tuple(sum_mv)]  # 移動方向に対応する画像を取得
+        kk_rct = kk_img.get_rect(center=kk_rct.center)  # 画像の大きさに合わせてRectを更新
+        screen.blit(kk_img, kk_rct)  # こうかとんを描画
         avx = vx*bb_accs[min(tmr//500, 9)]
         avy = vy*bb_accs[min(tmr//500, 9)]
         bb_img = bb_imgs[min(tmr//500, 9)]
