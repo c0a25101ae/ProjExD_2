@@ -48,6 +48,10 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
+
+        if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾がぶつかったら
+            print("ゲームオーバー")
+            return  # ゲームオーバー
         screen.blit(bg_img, [0, 0]) 
 
         key_lst = pg.key.get_pressed()
@@ -72,9 +76,9 @@ def main():
         bb_rct.move_ip(vx, vy)
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横方向にはみ出ていたら
-            vx *= -1
+            vx *= -1  # xの符号を反転させる
         if not tate:  # 縦方向にはみ出ていたら
-            vy *= -1
+            vy *= -1  # yの符号を反転させる
         screen.blit(bb_img, bb_rct)
         pg.display.update()
         tmr += 1
